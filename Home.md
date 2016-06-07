@@ -1,1 +1,1 @@
-Welcome to the poller wiki!
+I'm currently using this wiki to blog about poller.
