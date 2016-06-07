@@ -22,7 +22,8 @@ where will my functions' return values be used.
 For e.g., suppose I decide to use `text_type` as the key type of a `dict`.
 This doesn't seem to give any problems now.
 But later if I pass it to a function like this: `func(**d)`, I will get errors in python 2.
-I'll also get errors if I pass it to a standard library function which accepts a `dict` with `str` as keys.
+I'll also get errors if I pass it to a standard library function which expects a `dict` with `str` as keys
+(this is harder to anticipate, since I generally don't know the types of standard library functions before using them).
 Reverting keys to `str` might break other functions since I have assumed that keys are `text_type` while writing them.
 
 Unfortunately I'm still unsure whether I have handled the `str` vs `unicode` issue correctly.
