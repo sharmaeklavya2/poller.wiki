@@ -1,0 +1,68 @@
+# Blog
+
+I have fully type annotated all code according to PEP-484.
+I have also included relevant stubs for django.
+It was a good exercise. I learned many things about python and django in the process.
+
+## `str` vs `six.text_type`
+
+Handling string data was a challenge. I didn't have to deal with binary data, so `bytes` is out of question.
+There are 2 types of text in my code - `str` and `six.text_type`.
+In python 3 both are the same but in python 2, `six.text_type` is unicode.
+
+First I had to find out what are the types returned by functions in the standard library and django.
+This is easy. Just open django's interactive shell and use `type` to find out the type of anything.
+
+For e.g., `CharField` and `TextField` in django both return `text_type`.
+`argparse` expects its arguments to be `str`s.
+`json.dumps` and `read`ing file objects returns `str`s.
+
+The main problem was however deciding what type to use for functions I write.
+This is difficult because it is difficult to predict what I'll pass into my functions and
+where will my functions' return values be used.
+For e.g., suppose I decide to use `text_type` as the key type of a `dict`.
+This doesn't seem to give any problems now.
+But later if I pass it to a function like this: `func(**d)`, I will get errors in python 2.
+I'll also get errors if I pass it to a standard library function which accepts a `dict` with `str` as keys.
+Reverting keys to `str` might break other functions since I have assumed that keys are `text_type` while writing them.
+
+Unfortunately I'm still unsure whether I have handled the `str` vs `unicode` issue correctly.
+mypy doesn't report any errors but I think a thorough review is still needed.
+
+### `force`ing strings
+
+At some places I have to convert string types to prevent runtime errors and mypy errors.
+The code for this is in `lib/textutil.py`. I have made functions `force_text`, `force_str` and `force_bytes`.
+
+* `force_text` converts the string passed to it to `six.text_type`.
+* `force_str` converts the string passed to it to `str`.
+* `force_bytes` converts the string passed to it to `six.binary_type`.
+
+This is done using `isinstance` checks and calls to `encode`/`decode` where appropriate.
+
+## Type annotating models.py
+
+To make my models work with mypy, I had to use a stub file main/models.pyi.
+To add a stub file, I had to shift non-class code from models.py to other files because
+if a stub is present, either models.py will not be type checked or the stub will not be used.
+To add attributes like `objects` to my models, fields like `option_set` in `Question`, I had to use a stub file.
+
+I tried to annotate models.py in such a way that I don't need a stub file,
+but when I tried that either mypy check fails or django tests fail for unknown reasons.
+
+## Making stubs
+
+This proved to be difficult for several reasons:
+
+1.  Some parts of django are too complex:
+    For many classes and functions, reading the docs gave straight answers to my questions.
+    But some classes are either very dynamic or use a lot of other classes (and sometimes metaclasses)
+    or use hard-to-understand python constructs.
+    For e.g. I type annotated all fields like `CharField`, `IntegerField`, etc. as functions when actually they are classes.
+
+2.  I wanted to make generic types (QuerySet and Manager) which wasn't as easy.
+
+3.  So many of them were needed! Stubs account for around 18% of my code.
+
+I also had to give up on accuracy of my stubs.
+Some of the stubs are slightly incorrect and at some places I have used `Any` even though I could have done better.
