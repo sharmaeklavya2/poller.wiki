@@ -60,8 +60,7 @@ This took a long time because:
 For many classes and functions, reading the docs gave straight answers to my questions.
 But some classes are either very dynamic or use a lot of other classes (and sometimes metaclasses)
 or use hard-to-understand python constructs.
-
-For e.g. I type annotated all fields like `CharField`, `IntegerField`, etc. as functions when actually they are classes.
+I got to learn advanced python features like generators and context managers in detail.
 
 I made a generic version of `QuerySet` and `Manager`.
 I initially used `ModelT = TypeVar('ModelT', Model)` as the type parameter for them, but that didn't work.
