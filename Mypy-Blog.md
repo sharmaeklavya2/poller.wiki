@@ -51,17 +51,26 @@ but when I tried that either mypy check fails or django tests fail for unknown r
 
 ## Making stubs
 
-This proved to be difficult for several reasons:
+This took a long time because:
 
-1.  Some parts of django are too complex:
-    For many classes and functions, reading the docs gave straight answers to my questions.
-    But some classes are either very dynamic or use a lot of other classes (and sometimes metaclasses)
-    or use hard-to-understand python constructs.
-    For e.g. I type annotated all fields like `CharField`, `IntegerField`, etc. as functions when actually they are classes.
+* Some parts of django are too complex and it took a lot of effort to understand them well enough to make stubs for them.
+* So many stubs were needed! Stubs account for around 25% of my non-test code.
 
-2.  I wanted to make generic types (QuerySet and Manager) which wasn't as easy.
+For many classes and functions, reading the docs gave straight answers to my questions.
+But some classes are either very dynamic or use a lot of other classes (and sometimes metaclasses)
+or use hard-to-understand python constructs.
 
-3.  So many of them were needed! Stubs account for around 25% of my non-test code.
+For e.g. I type annotated all fields like `CharField`, `IntegerField`, etc. as functions when actually they are classes.
+
+I made a generic version of `QuerySet` and `Manager`.
+I initially used `ModelT = TypeVar('ModelT', Model)` as the type parameter for them, but that didn't work.
+Perhaps we can't pass a subclass of the restricted types in `TypeVar`.
+
+I changed it to `ModelT = TypeVar('ModelT', bound=Model)` and it worked.
+To test this I also type-checked `a = None # type: QuerySet[int]` and I got an error message:  
+```
+Type argument "builtins.int" of "QuerySet" must be a subtype of "django.db.models.Model"
+```
 
 I also had to give up on accuracy of my stubs.
 Some of the stubs are slightly incorrect and at some places I have used `Any` even though I could have done better.
