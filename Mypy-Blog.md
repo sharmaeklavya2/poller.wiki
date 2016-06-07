@@ -4,7 +4,8 @@ It was a good exercise. I learned many things about python and django in the pro
 
 ## `str` vs `six.text_type`
 
-Handling string data was a challenge. I didn't have to deal with binary data, so `bytes` is out of question.
+Handling string data was one of the main challenges.
+I didn't have to deal with binary data, so `bytes` is out of question.
 There are 2 types of text in my code - `str` and `six.text_type`.
 In python 3 both are the same but in python 2, `six.text_type` is unicode.
 
@@ -64,3 +65,12 @@ This proved to be difficult for several reasons:
 
 I also had to give up on accuracy of my stubs.
 Some of the stubs are slightly incorrect and at some places I have used `Any` even though I could have done better.
+
+## Using subclasses of `int` to annotate id fields
+
+I have subclassed `int` to make classes `QuestionId`, `OptionId`, `ChoiceId`.
+I have annotated `Question.id` and `Option.question_id` to be of type `QuestionId`,
+`Option.id` and `Choice.option_id` to be of type `OptionId`, etc.
+This will have the benefit that one cannot accidentally mix different types of id values.
+I discovered this idea on my own, but I later found out that some others have thought of it before
+(https://github.com/python/mypy/issues/1284).
