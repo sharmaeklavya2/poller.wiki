@@ -1,5 +1,3 @@
-# Mypy Blog
-
 I have fully type annotated all code according to PEP-484.
 I have also included relevant stubs for django.
 It was a good exercise. I learned many things about python and django in the process.
