@@ -1,4 +1,4 @@
-# Blog
+# Mypy Blog
 
 I have fully type annotated all code according to PEP-484.
 I have also included relevant stubs for django.
