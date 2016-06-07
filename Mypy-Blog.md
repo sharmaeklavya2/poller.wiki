@@ -60,7 +60,7 @@ This proved to be difficult for several reasons:
 
 2.  I wanted to make generic types (QuerySet and Manager) which wasn't as easy.
 
-3.  So many of them were needed! Stubs account for around 18% of my code.
+3.  So many of them were needed! Stubs account for around 25% of my non-test code.
 
 I also had to give up on accuracy of my stubs.
 Some of the stubs are slightly incorrect and at some places I have used `Any` even though I could have done better.
